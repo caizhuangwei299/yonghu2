@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <title>管理面板 · 自动发货</title>
     <style>
-        /* ===== 柔光毛玻璃 UI 风格 ===== */
         :root {
             --bg-gradient: linear-gradient(135deg, #e8f0fe 0%, #fde8f0 50%, #e2f0ff 100%);
             --card-bg: rgba(255, 255, 255, 0.65);
@@ -31,65 +30,18 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
         html { height: 100%; overflow: hidden; }
-
         body {
-            font-family: var(--font);
-            background: var(--bg-gradient);
-            background-attachment: fixed;
-            color: var(--text-primary);
-            height: 100vh;
-            height: 100dvh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            overflow: hidden;
-            overscroll-behavior: none;
-            -webkit-font-smoothing: antialiased;
-            -webkit-tap-highlight-color: transparent;
+            font-family: var(--font); background: var(--bg-gradient); background-attachment: fixed;
+            color: var(--text-primary); height: 100vh; height: 100dvh; display: flex; align-items: center;
+            justify-content: center; padding: 0; overflow: hidden; overscroll-behavior: none;
+            -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
         }
-
         .hidden { display: none !important; }
 
-        /* ===== 登录框 ===== */
-        #loginBox {
-            max-width: 360px; width: calc(100% - 24px); padding: 32px 24px;
-            background: var(--card-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            border: var(--card-border); border-radius: var(--radius); box-shadow: var(--card-shadow);
-            text-align: center; margin: 16px auto; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
-        }
-        #loginBox .logo { font-size: 32px; margin-bottom: 8px; }
-        #loginBox .sub { color: var(--text-tertiary); font-size: 15px; margin-bottom: 24px; font-weight: 500; }
-        #loginBox .form-group { text-align: left; margin-bottom: 16px; }
-        #loginBox .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-        #loginBox .form-group input {
-            width: 100%; padding: 12px 14px; background: var(--input-bg); border: 1px solid var(--separator);
-            border-radius: var(--radius-sm); font-size: 15px; color: var(--text-primary); outline: none; transition: all var(--transition); font-family: var(--font);
-        }
-        #loginBox .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.12); background: #fff; }
-        #loginBox .btn-primary {
-            width: 100%; padding: 14px; border: none; border-radius: 999px; background: linear-gradient(135deg, var(--primary), #0056b3);
-            color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: all var(--transition); font-family: var(--font); margin-top: 8px;
-            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
-        }
-        #loginBox .btn-primary:active { transform: scale(0.97); background: linear-gradient(135deg, var(--primary-hover), #004a99); }
-        #loginBox .alert-error { margin-top: 16px; padding: 10px 14px; border-radius: var(--radius-xs); background: rgba(255,59,48,0.08); color: var(--danger); font-size: 13px; border: 1px solid rgba(255,59,48,0.15); }
-        .remember-row { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 10px 0 16px; font-size: 14px; color: var(--text-secondary); }
-        .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; border-radius: 4px; }
-
         /* ===== 主容器 ===== */
-        #adminBox {
-            width: 100%; max-width: 600px; height: 100%; position: relative;
-            display: flex; flex-direction: column; overflow: hidden; background: transparent; margin: 0 auto;
-        }
-
-        .view {
-            display: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
-            -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
-            padding: 16px 12px 20px; scrollbar-width: thin;
-        }
+        #adminBox { width: 100%; max-width: 600px; height: 100%; position: relative; display: flex; flex-direction: column; overflow: hidden; background: transparent; margin: 0 auto; }
+        .view { display: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding: 16px 12px 20px; scrollbar-width: thin; }
         .view.active { display: block; }
         .view::-webkit-scrollbar { width: 4px; }
         .view::-webkit-scrollbar-thumb { background: var(--separator); border-radius: 4px; }
@@ -136,12 +88,13 @@
         .form-group { margin-bottom: 10px; }
         .form-group:last-child { margin-bottom: 0; }
         .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
-        .form-group input, .form-group select {
+        .form-group input, .form-group select, .form-group textarea {
             width: 100%; padding: 8px 12px; background: var(--input-bg); border: 1px solid var(--separator);
             border-radius: var(--radius-sm); font-size: 13px; color: var(--text-primary); outline: none; transition: all var(--transition); font-family: var(--font);
         }
-        .form-group input:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.10); background: #fff; }
-        .form-group input::placeholder { color: var(--text-quaternary); }
+        .form-group textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.10); background: #fff; }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-quaternary); }
 
         .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .form-grid-2 .form-group.full-width { grid-column: span 2; }
@@ -193,11 +146,7 @@
         .list-empty { padding: 24px 12px; text-align: center; color: var(--text-tertiary); font-size: 13px; }
 
         /* ===== 历史记录相关样式 ===== */
-        .search-box {
-            display: flex; align-items: center; background: var(--input-bg);
-            border: 1px solid var(--separator); border-radius: 999px; padding: 8px 16px;
-            margin-bottom: 16px; transition: all 0.3s;
-        }
+        .search-box { display: flex; align-items: center; background: var(--input-bg); border: 1px solid var(--separator); border-radius: 999px; padding: 8px 16px; margin-bottom: 16px; transition: all 0.3s; }
         .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.12); background: #fff; }
         .search-box input { border: none; background: transparent; outline: none; font-size: 14px; width: 100%; color: var(--text-primary); font-family: var(--font); }
         .search-box input::placeholder { color: var(--text-quaternary); }
@@ -218,8 +167,6 @@
         .record-item .phone { font-size: 16px; font-weight: 700; color: var(--text-primary); letter-spacing: 1px; }
         .record-item .oid { font-size: 12px; color: var(--text-tertiary); background: rgba(255, 255, 255, 0.8); padding: 2px 10px; border-radius: 12px; border: 1px solid var(--separator); }
         .record-item .row-2 { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-secondary); }
-        
-        /* 新增：时间记录样式 */
         .record-item .row-3 { display: flex; justify-content: flex-end; font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
 
         .badge-new { background: rgba(142, 142, 147, 0.15); color: var(--text-secondary); }
@@ -273,7 +220,7 @@
             .btn { font-size: 12px; padding: 6px 12px; min-height: 32px; }
             .batch-row .btn { padding: 6px 12px; min-height: 32px; }
             .form-group label { font-size: 11px; }
-            .form-group input { font-size: 12px; padding: 6px 10px; }
+            .form-group input, .form-group textarea { font-size: 12px; padding: 6px 10px; }
             .ios-list-item { font-size: 11px; padding: 6px 10px; }
             .admin-header-title { font-size: 16px; }
             .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
@@ -290,30 +237,14 @@
 
     <div id="toast" class="toast"></div>
 
-    <!-- 登录页 -->
-    <div id="loginBox">
-        <div class="logo">📱</div>
-        <div class="sub">管理面板</div>
-        <div class="form-group">
-            <label>密码</label>
-            <input type="password" id="loginPass" placeholder="请输入管理密码" onkeydown="if(event.key==='Enter')checkLogin()">
-        </div>
-        <div class="remember-row">
-            <input type="checkbox" id="rememberMe">
-            <label for="rememberMe">记住密码</label>
-        </div>
-        <button class="btn-primary" onclick="checkLogin()">登录</button>
-        <div id="loginError" class="alert-error hidden">密码错误，请重试</div>
-    </div>
-
     <!-- 主应用区 -->
-    <div id="adminBox" class="hidden">
+    <div id="adminBox">
         
         <!-- ============ Tab 1: 接码 ============ -->
         <div id="tab-receive" class="view active">
             <div class="ios-card admin-header-card">
                 <div class="admin-header-left">
-                    <div class="admin-header-title">⚙️ 管理</div>
+                    <div class="admin-header-title">⚙️ <span id="headerTitleText">管理</span></div>
                     <div class="admin-balance-row">
                         <span>余额:</span>
                         <span class="balance-value" id="balanceAmount">--</span>
@@ -322,11 +253,12 @@
                     <div id="balanceError" class="hidden alert alert-error" style="margin-top: 4px; padding: 4px 8px; font-size: 11px;"></div>
                 </div>
                 <div class="admin-header-right">
-                    <button class="btn btn-ghost" onclick="logout()">退出管理</button>
+                    <button class="btn btn-ghost" onclick="logout()">退出</button>
                 </div>
             </div>
 
-            <div class="ios-card">
+            <!-- 基础配置卡片（仅管理员可见） -->
+            <div class="ios-card" id="baseConfigCard">
                 <div class="ios-card-header" style="cursor: pointer; margin-bottom: 0;" onclick="toggleBaseConfig()">
                     <span class="ios-card-title"><span class="emoji">⚙️</span> 基础配置</span>
                     <span id="baseConfigToggleIcon" style="color: var(--text-tertiary); font-size: 13px; font-weight: 600;">▼ 展开</span>
@@ -377,7 +309,20 @@
                 </div>
             </div>
 
+            <!-- 用户端公告/教程配置 -->
             <div class="ios-card">
+                <div class="ios-card-header" style="margin-bottom: 10px;">
+                    <span class="ios-card-title"><span class="emoji">📢</span> 用户端公告/教程</span>
+                </div>
+                <div class="form-group">
+                    <textarea id="configCustomNotice" placeholder="在这里输入显示在用户取号界面顶部的公告或教程步骤。支持换行。留空则不显示。"></textarea>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="saveCustomNotice()" style="margin-top: 10px;">保存公告</button>
+                <div id="noticeSaveResult" class="hidden alert alert-success" style="margin-top: 8px;">✅ 公告已保存并发布</div>
+            </div>
+
+            <!-- 释放链接卡片（仅管理员可见） -->
+            <div class="ios-card" id="lockCard">
                 <div class="ios-card-header" style="margin-bottom: 10px;">
                     <span class="ios-card-title"><span class="emoji">🔒</span> 释放链接</span>
                     <span class="ios-card-sub">使订单失效</span>
@@ -392,13 +337,12 @@
 
         <!-- ============ Tab 2: 记录 ============ -->
         <div id="tab-record" class="view">
-            <!-- 卡片1：活跃订单 -->
             <div class="ios-card">
                 <div class="ios-card-header">
                     <span class="ios-card-title"><span class="emoji">📲</span> 已获取手机号订单</span>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                         <button class="btn btn-secondary btn-sm" onclick="loadActiveOrders(false)">刷新</button>
-                        <button class="btn btn-danger btn-sm" onclick="releaseAllOrders()">一键释放</button>
+                        <button class="btn btn-danger btn-sm" id="releaseAllBtn" onclick="releaseAllOrders()">一键释放</button>
                     </div>
                 </div>
                 <div class="ios-list" id="activeOrderList">
@@ -406,7 +350,6 @@
                 </div>
             </div>
 
-            <!-- 卡片2：历史记录 -->
             <div class="ios-card">
                 <div class="ios-card-header">
                     <span class="ios-card-title"><span class="emoji">📋</span> 获取记录</span>
@@ -442,6 +385,7 @@
                 <button class="btn btn-primary btn-block" onclick="saveApiConfig()" style="margin-top: 6px;">保存 API 配置</button>
                 <div id="apiSaveResult" class="hidden alert alert-success" style="margin-top: 10px;">✅ API 配置已保存</div>
             </div>
+
             <div class="ios-card" style="text-align: center;">
                 <button class="btn btn-danger btn-block" onclick="logout()" style="padding: 12px; font-size: 15px;">退出登录</button>
             </div>
@@ -460,15 +404,13 @@
             'use strict';
 
             const API_BASE = '/api/order';
-            const ADMIN_PASSWORD = 'shinia299.';
             const PAGE_SIZE = 20;
 
-            const loginBox = document.getElementById('loginBox');
             const adminBox = document.getElementById('adminBox');
-            const loginPass = document.getElementById('loginPass');
-            const loginError = document.getElementById('loginError');
             const toastEl = document.getElementById('toast');
-            const rememberMe = document.getElementById('rememberMe');
+
+            // 已移除登录密码：直接以管理员身份进入
+            window.currentMode = 'admin';
 
             let toastTimer = null;
             function showToast(msg, duration) {
@@ -530,42 +472,10 @@
                 }
             };
 
-            function loadRemembered() {
-                const saved = localStorage.getItem('admin_remembered');
-                if (saved) {
-                    try { const data = JSON.parse(saved); if (data.password) { loginPass.value = data.password; rememberMe.checked = true; } } catch(e) {}
-                }
-            }
-
-            function saveRemembered(password) {
-                if (rememberMe.checked) { localStorage.setItem('admin_remembered', JSON.stringify({ password: password })); } 
-                else { localStorage.removeItem('admin_remembered'); }
-            }
-
-            window.checkLogin = function() {
-                const pwd = loginPass.value;
-                if (pwd === ADMIN_PASSWORD) {
-                    saveRemembered(pwd);
-                    sessionStorage.setItem('admin_logged_in', 'true');
-                    loginBox.classList.add('hidden'); adminBox.classList.remove('hidden'); loginError.classList.add('hidden');
-                    initAdmin(); showToast('✅ 登录成功'); setTimeout(() => window.fetchBalance(true), 500);
-                } else {
-                    loginError.classList.remove('hidden'); loginPass.value = ''; loginPass.focus();
-                }
-            };
-
             window.logout = function() {
                 if (!confirm('确定退出登录吗？')) return;
-                sessionStorage.removeItem('admin_logged_in');
-                adminBox.classList.add('hidden'); loginBox.classList.remove('hidden'); loginPass.value = ''; loginError.classList.add('hidden');
-                if (window.recordPollingTimer) { clearInterval(window.recordPollingTimer); window.recordPollingTimer = null; }
-                showToast('已退出');
+                location.reload();
             };
-
-            loadRemembered();
-            if (sessionStorage.getItem('admin_logged_in') === 'true') {
-                loginBox.classList.add('hidden'); adminBox.classList.remove('hidden'); initAdmin(); setTimeout(() => window.fetchBalance(true), 500);
-            }
 
             function initAdmin() {
                 window.recordPollingTimer = null;
@@ -574,7 +484,13 @@
                 window.recordLoaded = false;
 
                 const CONFIG_KEY = 'hao_admin_config';
-                const DEFAULT_CONFIG = { apiUser: '', apiPass: '', sid: '24085', ascription: '', paragraph: '', exclude: '', uid: '' };
+                const DEFAULT_CONFIG = { apiUser: '', apiPass: '', sid: '24085', ascription: '', paragraph: '', exclude: '', uid: '', customNotice: '' };
+
+                function applyModeUI() {
+                    const headerTitle = document.getElementById('headerTitleText');
+                    if (headerTitle) headerTitle.textContent = '管理';
+                }
+                applyModeUI();
 
                 function getStoredConfig() {
                     try {
@@ -591,6 +507,7 @@
                     document.getElementById('configParagraph').value  = cfg.paragraph || '';
                     document.getElementById('configExclude').value    = cfg.exclude || '';
                     document.getElementById('configUid').value        = cfg.uid || '';
+                    document.getElementById('configCustomNotice').value = cfg.customNotice || '';
                 }
 
                 function collectConfig() {
@@ -601,7 +518,8 @@
                         ascription: document.getElementById('configAscription').value,
                         paragraph:  document.getElementById('configParagraph').value.trim(),
                         exclude:    document.getElementById('configExclude').value.trim(),
-                        uid:        document.getElementById('configUid').value.trim()
+                        uid:        document.getElementById('configUid').value.trim(),
+                        customNotice: document.getElementById('configCustomNotice').value.trim()
                     };
                 }
 
@@ -618,7 +536,8 @@
                             ascription: data.ascription || '',
                             paragraph:  data.paragraph || '',
                             exclude:    data.exclude || '',
-                            uid:        data.uid || ''
+                            uid:        data.uid || '',
+                            customNotice: data.customNotice || ''
                         };
                         localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
                         applyConfigToForm(cfg);
@@ -638,7 +557,8 @@
                         ascription: cfg.ascription || '',
                         paragraph:  cfg.paragraph || '',
                         exclude:    cfg.exclude || '',
-                        uid:        cfg.uid || ''
+                        uid:        cfg.uid || '',
+                        customNotice: cfg.customNotice || ''
                     });
                     const resp = await fetch(`${API_BASE}?${qs.toString()}`);
                     const data = await resp.json();
@@ -659,26 +579,53 @@
                     }
                     const el = document.getElementById('apiSaveResult');
                     el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
-                    showToast('✅ API 配置已保存（已同步到云端）');
+                    showToast('✅ API 配置已保存');
                 };
 
                 window.saveBaseConfig = async function() {
                     const sid = document.getElementById('configSid').value.trim();
                     if (!sid) { showToast('⚠️ 请输入项目 ID'); return; }
                     showToast('⏳ 正在保存基础配置...');
+                    const cfg = collectConfig();
+                    const stored = getStoredConfig();
+                    if (!cfg.apiUser && stored.apiUser) cfg.apiUser = stored.apiUser;
+                    if (!cfg.apiPass && stored.apiPass) cfg.apiPass = stored.apiPass;
                     try {
-                        await persistConfig(collectConfig());
+                        await persistConfig(cfg);
                     } catch(e) {
                         showToast('⚠️ 保存失败: ' + e.message);
                         return;
                     }
                     const el = document.getElementById('baseSaveResult');
                     el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
-                    showToast('✅ 基础配置已保存（已同步到云端）');
+                    showToast('✅ 基础配置已保存');
+                };
+
+                window.saveCustomNotice = async function() {
+                    showToast('⏳ 正在发布公告...');
+                    const cfg = collectConfig();
+                    const stored = getStoredConfig();
+                    // 自动从缓存补全 API 账号密码，防止因为没填导致保存报错
+                    if (!cfg.apiUser && stored.apiUser) cfg.apiUser = stored.apiUser;
+                    if (!cfg.apiPass && stored.apiPass) cfg.apiPass = stored.apiPass;
+                    
+                    if (!cfg.apiUser || !cfg.apiPass) {
+                        showToast('⚠️ 请先前往“我的”配置 API 账号密码');
+                        return;
+                    }
+
+                    try {
+                        await persistConfig(cfg);
+                    } catch(e) {
+                        showToast('⚠️ 保存失败: ' + e.message);
+                        return;
+                    }
+                    const el = document.getElementById('noticeSaveResult');
+                    el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
+                    showToast('✅ 公告已发布');
                 };
 
                 async function createOrderAndGetLink(specifiedPhone = null) {
-                    // 【改动】订单号缩短：HZ + 4位时间戳(36进制) + 4位随机字符 = 共 10 位（原为 14 位）
                     const oid = 'HZ'
                         + Date.now().toString(36).toUpperCase().slice(-4)
                         + Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -693,7 +640,6 @@
                     }
                     const resp = await fetch(apiUrl); const data = await resp.json();
                     if (!data.success) throw new Error(data.error || '创建订单失败');
-                    // 【改动】改成路径形式：https://xxx/HZxxxxx
                     return location.origin + '/' + oid;
                 }
 
@@ -915,6 +861,10 @@
                     }
                 };
             }
+
+            // 直接初始化，无需登录
+            initAdmin();
+            setTimeout(() => window.fetchBalance(true), 500);
         })();
     </script>
 </body>
