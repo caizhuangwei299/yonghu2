@@ -278,15 +278,6 @@
             border-radius: 4px;
         }
 
-        .reuse-action-bar {
-            display: flex; gap: 10px; align-items: center; justify-content: space-between;
-            margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--separator);
-        }
-        .reuse-count-text { font-size: 13px; color: var(--warning); font-weight: 600; }
-        .reuse-btn { 
-            min-height: auto; padding: 10px 16px; font-size: 14px; border-radius: 999px; width: auto; flex: 1;
-        }
-
         @media (max-width: 480px) {
             .compact-phone { font-size: 15px; }
             .compact-code { font-size: 18px; letter-spacing: 1.5px; }
@@ -366,12 +357,9 @@
 
             <div id="timeoutBox" class="hidden">
                 <div class="status-text status-warning">⏰ 手机号已过期（65秒未收到验证码）</div>
-                <p class="text-tertiary" style="margin-top: 8px;">号码已自动释放，您可以选择继续尝试使用该号码或获取新号码</p>
+                <p class="text-tertiary" style="margin-top: 8px;">号码已自动释放，请重新获取新号码</p>
                 
-                <button class="btn btn-primary" onclick="reuseFromTimeout()" id="reuseTimeoutBtn" style="margin-top: 16px;">
-                    继续使用上一个号码
-                </button>
-                <button class="btn btn-secondary" onclick="getPhone()" id="getPhoneBtnTimeout" style="margin-top: 12px;">
+                <button class="btn btn-primary" onclick="getPhone()" id="getPhoneBtnTimeout" style="margin-top: 16px;">
                     获取新号码
                 </button>
             </div>
@@ -392,13 +380,8 @@
                         <button class="btn-copy" onclick="copyPhone()">📋 复制手机号</button>
                         <button class="btn-copy" onclick="copyCode()">📋 复制验证码</button>
                     </div>
-                    
-                    <div class="reuse-action-bar" id="reuseBarDone">
-                        <span class="reuse-count-text" id="reuseCountDisplayDone">剩余次数: 3</span>
-                        <button class="btn btn-secondary reuse-btn" onclick="reuseNumber()" id="reuseBtnDone">再次使用该号码</button>
-                    </div>
                 </div>
-                <p class="text-tertiary" id="doneTip" style="margin-top: 16px; color: var(--warning); font-weight: 600;"></p>
+                <p class="text-tertiary" id="doneTip" style="margin-top: 16px; color: var(--danger); font-weight: 600;">🔒 此订单已完成，链接永久失效。</p>
             </div>
 
             <div id="errorBox" class="hidden">
@@ -430,10 +413,6 @@
                 验证码仅供本人使用，请勿分享给他人
             </div>
             <button class="btn btn-primary" onclick="closeCodeModal()">我已复制，知道了</button>
-            <div class="reuse-action-bar" id="reuseBarModal">
-                <span class="reuse-count-text" id="reuseCountDisplayModal">剩余次数: 3</span>
-                <button class="btn btn-secondary reuse-btn" onclick="closeCodeModal(); reuseNumber();" id="reuseBtnModal">再次使用该号码</button>
-            </div>
         </div>
     </div>
 
@@ -445,7 +424,6 @@
             const TIMEOUT_SEC = 65; // 65 秒
             const POLL_INTERVAL = 3000; // 3 秒轮询
             const MAX_RETRIES = 22; 
-            const MAX_ATTEMPTS = 3; 
 
             let currentOid = null;
             let currentSid = '24085';
@@ -459,39 +437,12 @@
             let pureCode = '';
             let pollAttempts = 0;
             let hasShownCodeModal = false;
-            let usedAttempts = 0; 
 
             const $ = id => document.getElementById(id);
             const customNoticeBox = $('customNoticeBox');
             const codeOverlay = $('codeOverlay');
             const cmPhone = $('cmPhone');
             const cmCode = $('cmCode');
-
-            function updateReuseUI() {
-                const remain = MAX_ATTEMPTS - usedAttempts;
-                const countText = `剩余次数: ${remain}`;
-                
-                if($('reuseCountDisplayDone')) $('reuseCountDisplayDone').textContent = countText;
-                if($('reuseCountDisplayModal')) $('reuseCountDisplayModal').textContent = countText;
-                
-                const isDisabled = remain <= 0;
-                
-                ['reuseBtnDone', 'reuseBtnModal'].forEach(id => {
-                    const btn = $(id);
-                    if(btn) {
-                        btn.disabled = isDisabled;
-                        btn.textContent = isDisabled ? '次数已用尽' : '再次使用该号码';
-                    }
-                });
-
-                if (isDisabled) {
-                    if($('reuseBarDone')) $('reuseBarDone').style.opacity = '0.5';
-                    if($('reuseBarModal')) $('reuseBarModal').style.opacity = '0.5';
-                } else {
-                    if($('reuseBarDone')) $('reuseBarDone').style.opacity = '1';
-                    if($('reuseBarModal')) $('reuseBarModal').style.opacity = '1';
-                }
-            }
 
             function showCodeModal(phone, code) {
                 if (hasShownCodeModal) return;
@@ -500,7 +451,6 @@
                 cmCode.textContent = code || '---';
                 codeOverlay.classList.remove('hidden');
                 document.body.style.overflow = 'hidden';
-                updateReuseUI();
             }
 
             window.closeCodeModal = function() {
@@ -589,13 +539,11 @@
                 $('getPhoneBtn').disabled = true;
                 $('getPhoneBtnTimeout').disabled = true;
                 $('releaseBtn').disabled = true;
-                if($('reuseTimeoutBtn')) $('reuseTimeoutBtn').disabled = true;
             }
 
             function enableGetButtons() {
                 $('getPhoneBtn').disabled = false;
                 $('getPhoneBtnTimeout').disabled = false;
-                if($('reuseTimeoutBtn')) $('reuseTimeoutBtn').disabled = false;
             }
 
             function extractNumbers(str) {
@@ -644,7 +592,7 @@
                 }
             }
 
-            function handleGotCode(phone, code, isFinal) {
+            function handleGotCode(phone, code) {
                 stopAllTimers(); 
                 if (phone) {
                     currentPhone = phone;
@@ -654,19 +602,10 @@
                 $('codeDisplay').textContent = code;
                 
                 isOrderDone = true; 
-
-                if (isFinal) {
-                    disableAllButtons();
-                    showUI('done');
-                    setStatus('次数已用尽，验证码已收到', 'success');
-                    $('doneTip').textContent = '🔒 次数已用尽，此订单已完成，链接永久失效。';
-                    $('doneTip').style.color = 'var(--danger)';
-                } else {
-                    showUI('done'); 
-                    setStatus('验证码已收到，可继续使用', 'success');
-                    $('doneTip').textContent = '提示：您还可以继续使用该号码接码。';
-                    $('doneTip').style.color = 'var(--warning)';
-                }
+                disableAllButtons();
+                showUI('done');
+                setStatus('验证码已收到', 'success');
+                $('doneTip').textContent = '🔒 此订单已完成，链接永久失效。';
                 
                 showCodeModal(phone || currentPhone, code);
             }
@@ -699,18 +638,14 @@
                             isOrderLocked = true; stopAllTimers(); showUI('locked'); return;
                         }
                         if (statusData.status === 'active' && statusData.code) {
-                            usedAttempts = statusData.attempts || 0;
-                            updateReuseUI();
-                            handleGotCode(statusData.phone, statusData.code, statusData.attempts >= MAX_ATTEMPTS); 
+                            handleGotCode(statusData.phone, statusData.code); 
                             return;
                         }
                         if (statusData.status === 'active') {
                             const sms = await apiCall('getSMS');
                             if (sms.status === 'expired') { handleExpired(sms.phone); return; }
                             if (sms.code) {
-                                usedAttempts = sms.attempts || 0;
-                                updateReuseUI();
-                                handleGotCode(statusData.phone, sms.code, sms.attempts >= MAX_ATTEMPTS); 
+                                handleGotCode(statusData.phone, sms.code); 
                                 return;
                             }
                         }
@@ -730,10 +665,6 @@
 
             window.getPhone = async function() {
                 if (isOrderDone || isGettingPhone || isOrderLocked) return;
-                if (usedAttempts >= MAX_ATTEMPTS) {
-                    alert('已达到最大使用次数限制');
-                    return;
-                }
                 
                 isOrderExpired = false;
                 isGettingPhone = true;
@@ -744,12 +675,9 @@
 
                 try {
                     const data = await apiCall('getPhone');
-                    
-                    usedAttempts = data.attempts || 0; 
-                    updateReuseUI();
 
                     if (data.status === 'done') {
-                        handleGotCode(data.phone, data.code, true);
+                        handleGotCode(data.phone, data.code);
                         return;
                     }
                     currentPhone = data.phone;
@@ -768,70 +696,6 @@
                     $('errorMessage').textContent = '后台暂时无可使用号码，请联系商家';
                 } finally {
                     isGettingPhone = false;
-                }
-            };
-
-            // 超时后复用
-            window.reuseFromTimeout = async function() {
-                if (usedAttempts >= MAX_ATTEMPTS) {
-                    alert('已达到最大使用次数限制');
-                    return;
-                }
-                if (!currentPhone) {
-                    alert('没有可用的旧号码，请获取新号码');
-                    return;
-                }
-                reuseNumber();
-            };
-
-            window.reuseNumber = async function() {
-                if (usedAttempts >= MAX_ATTEMPTS) {
-                    alert('已达到最大使用次数限制');
-                    return;
-                }
-                if (!currentPhone) {
-                    alert('当前没有可用的手机号');
-                    return;
-                }
-                
-                const remain = MAX_ATTEMPTS - usedAttempts;
-                if (!confirm(`确定再次使用该号码接码吗？\n接码成功后将消耗 1 次机会，当前剩余可用次数：${remain} 次。`)) {
-                    return;
-                }
-
-                isOrderDone = false;
-                isOrderExpired = false;
-                hasShownCodeModal = false; 
-                disableAllButtons();
-                
-                showUI('active');
-                $('phoneDisplay').textContent = currentPhone;
-                pureCode = '';
-                $('codeDisplay').textContent = '---';
-                setStatus('正在重新请求该号码...', 'info');
-
-                try {
-                    const data = await apiCall('reuse');
-                    
-                    usedAttempts = data.attempts || 0;
-                    updateReuseUI();
-                    
-                    if (data.status === 'done') {
-                        handleGotCode(currentPhone, data.code, true);
-                        return;
-                    }
-                    
-                    const expireTs = data.expire || (Date.now() + TIMEOUT_SEC * 1000);
-                    startCountdown(expireTs);
-                    setStatus('正在等待新的验证码...', 'info');
-                    startPolling();
-                    
-                } catch (e) {
-                    alert(e.message || '再次使用失败，该号码可能已被释放，请获取新号');
-                    // 复用失败，重置界面到超时界面，让用户选择获取新号
-                    isOrderExpired = true;
-                    enableGetButtons();
-                    showUI('timeout');
                 }
             };
 
@@ -882,40 +746,16 @@
                         isOrderLocked = true; stopAllTimers(); showUI('locked'); return;
                     }
                     if (data.status === 'expired') {
-                        currentPhone = data.phone; // 记录旧号码
-                        usedAttempts = data.attempts || 0;
-                        updateReuseUI();
+                        currentPhone = data.phone; 
                         handleExpired(data.phone);
                         return;
                     }
-                    if (data.status === 'done' && data.code) {
-                        usedAttempts = data.attempts || MAX_ATTEMPTS;
-                        isOrderDone = true; disableAllButtons();
-                        currentPhone = data.phone; $('phoneDisplayDone').textContent = data.phone;
-                        pureCode = extractNumbers(data.code); $('codeDisplay').textContent = data.code;
-                        showUI('done'); setStatus('验证码已收到', 'success'); 
-                        $('doneTip').textContent = '🔒 次数已用尽，此订单已完成，链接永久失效。';
-                        $('doneTip').style.color = 'var(--danger)';
-                        updateReuseUI(); 
-                        return;
-                    }
-                    if (data.status === 'active' && data.phone && data.code) {
-                        isOrderDone = true; disableAllButtons();
-                        usedAttempts = data.attempts || 1;
-                        currentPhone = data.phone; 
-                        $('phoneDisplayDone').textContent = data.phone;
-                        pureCode = extractNumbers(data.code); 
-                        $('codeDisplay').textContent = data.code;
-                        showUI('done'); 
-                        setStatus('验证码已收到，可继续使用', 'success'); 
-                        $('doneTip').textContent = '提示：您还可以继续使用该号码接码。';
-                        $('doneTip').style.color = 'var(--warning)';
-                        updateReuseUI(); 
+                    if ((data.status === 'done' || data.status === 'active') && data.code) {
+                        handleGotCode(data.phone, data.code);
                         return;
                     }
                     if (data.status === 'active' && data.phone && data.expire && Date.now() < data.expire) {
                         isOrderDone = false; disableAllButtons();
-                        usedAttempts = data.attempts || 0;
                         currentPhone = data.phone; $('phoneDisplay').textContent = data.phone;
                         startCountdown(data.expire); showUI('active');
                         setStatus('手机号已获取，正在等待验证码...', 'info');
@@ -959,7 +799,6 @@
                 $('orderView').classList.remove('hidden');
                 
                 loadCustomNotice();
-                updateReuseUI();
                 checkOrder();
             })();
         })();
